@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent
 SHOTS = ROOT / "screenshots"
 PORT = 8988
-LIVE = "https://hjj33776-lgtm.github.io/seoul-ai-pass/"
+LIVE = "https://aipass.pickteller.com/"
 
 
 def serve():

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""AI 성장권 판정기(AI GROWTH PASS) 빌드 — index.src.html + assets + 공방 안내 레이어 → index.html.
+"""AI 성장권 판정기(AI GROWTH PASS) 빌드 — index.src.html + assets + 공방 공통 레이어 → index.html.
 
-단독 GitHub Pages(https://hjj33776-lgtm.github.io/seoul-ai-pass/)까지만 반영한다.
-도메인 연결(CNAME)·허브 편입·패밀리 바 동기화는 대표님 보고 후 별도.
+커스텀 도메인(aipass.pickteller.com) — 카페24 CNAME + GitHub Pages custom domain + Enforce HTTPS.
 
 사용: python3 work/venture/seoul_ai_pass/build.py
 """
@@ -17,8 +16,52 @@ sys.path.insert(0, str(ROOT.parent))
 import pf_mate as M  # noqa: E402
 from brand_marks import mark  # noqa: E402
 
-SITE_URL = "https://hjj33776-lgtm.github.io/seoul-ai-pass/"
+SITE_URL = "https://aipass.pickteller.com/"
 HERE = "aipass"
+
+# 딸깍공방 패밀리 바 24칩(23개 도구 + 허브).
+TOOLS = [
+    ("tax", "환급시계", "tax", "TAXCLOCK"),
+    ("forms", "서식자판기", "forms", "FORMS"),
+    ("quote", "견적방패", "quote", "QUOTE SHIELD"),
+    ("payout", "정산저울", "payout", "PAYOUT SCALE"),
+    ("seller", "팔면얼마", "seller", "SELLER FEE"),
+    ("homeshop", "진짜총액", "homeshop", "REAL PRICE"),
+    ("care", "효도영수증", "care", "CARE BENEFIT"),
+    ("stay", "요양갈림길", "stay", "CARE FORK"),
+    ("pension", "연금 출발선", "pension", "PENSION START"),
+    ("chairstack", "ChairStack", "chairstack", "DENTAL STACK"),
+    ("lens", "혜택돋보기", "benefit", "BENEFIT LENS"),
+    ("saju", "팔자나침반", "saju", "PALJA COMPASS"),
+    ("vitals", "건강계기판", "vitals", "VITALS GAUGE"),
+    ("imo", "이모딱지", "imo", "IMO DDAKJI"),
+    ("exit", "퇴사나침반", "exit", "EXIT COMPASS"),
+    ("lighthouse", "간병등대", "lighthouse", "CARE LIGHTHOUSE"),
+    ("jeonse", "전세문턱", "jeonse", "JEONSE THRESHOLD"),
+    ("customs", "직구통관체크", "customs", "CUSTOMS PASS"),
+    ("rental", "보편문턱", "rental", "RENTAL THRESHOLD"),
+    ("alba", "알바보험돋보기", "alba", "ALBA INSURANCE"),
+    ("relocate", "이전수당", "move", "RELOCATE BENEFIT"),
+    ("implant", "임플란트 문턱", "implant", "IMPLANT GATE"),
+    ("aipass", "AI 성장권 판정기", "aipass", "AI GROWTH PASS"),
+    ("hub", "딸깍공방", "pickteller.com", "PICKTELLER LAB"),
+]
+
+
+def family_bar(indent: str = "    ") -> str:
+    rows = [f'{indent}<nav class="pf-family" aria-label="딸깍공방 무료 도구">']
+    for key, name, sub, en in TOOLS:
+        if key == HERE:
+            rows.append(f'{indent}  <a class="pf-tool is-here" aria-current="page" href="./" title="{name} — AI 성장권 판정기">')
+        elif key == "hub":
+            rows.append(f'{indent}  <a class="pf-tool is-hub" target="_blank" rel="noopener" href="https://pickteller.com/" title="딸깍공방 — pickteller.com">')
+        else:
+            rows.append(f'{indent}  <a class="pf-tool" target="_blank" rel="noopener" href="https://{sub}.pickteller.com/" title="{name} — {sub}.pickteller.com">')
+        rows.append(f'{indent}    <span class="pf-mark" aria-hidden="true">{mark(key, 30, suffix="nav")}</span>')
+        rows.append(f'{indent}    <span class="pf-txt"><b>{name}</b><i>{en}</i></span>')
+        rows.append(f"{indent}  </a>")
+    rows.append(f"{indent}</nav>")
+    return "\n".join(rows)
 
 MATE_LINE = (
     "출생연도와 서울 거주 <b>두 개</b>만 고르면 서울 청년 AI 성장권 대상 여부와 "
@@ -63,7 +106,8 @@ def main() -> int:
     out = out.replace("<!--PF_MATE-->", '<div class="pf-mate-wrap no-print">\n' + mate + "\n</div>")
     out = out.replace("<!--PF_BRAND_MARK-->", mark(HERE, 34, suffix="hd"))
     out = out.replace("<!--PF_BRAND_MARK_FOOT-->", mark(HERE, 34, suffix="ft"))
-    for ph in ("__APP_CSS__", "__APP_JS__", "<!--PF_MATE-->", "<!--PF_BRAND_MARK-->",
+    out = out.replace("<!--PF_FAMILY-->", family_bar())
+    for ph in ("__APP_CSS__", "__APP_JS__", "<!--PF_MATE-->", "<!--PF_FAMILY-->", "<!--PF_BRAND_MARK-->",
                "<!--PF_BRAND_MARK_FOOT-->", "__PF_MATE_CSS__", "__SITE_URL__", "__PF_MOTION__"):
         if ph in out:
             raise SystemExit(f"자리표시자 남음: {ph}")
@@ -82,6 +126,7 @@ def main() -> int:
         '    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n',
         encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+    (ROOT / "CNAME").write_text("aipass.pickteller.com\n", encoding="utf-8")
 
     manifest = (
         '{\n'
@@ -107,7 +152,7 @@ def main() -> int:
         '}\n'
     )
     (ROOT / "manifest.webmanifest").write_text(manifest, encoding="utf-8")
-    print(f"index.html {len(out)/1024:.1f}KB · 용어 {len(MATE_WORDS)}개 · SITE_URL {SITE_URL}")
+    print(f"index.html {len(out)/1024:.1f}KB · 패밀리 칩 {len(TOOLS)}개 · 용어 {len(MATE_WORDS)}개 · SITE_URL {SITE_URL}")
     return 0
 
 

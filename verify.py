@@ -3,7 +3,7 @@
 
 사용:
   python3 work/venture/seoul_ai_pass/verify.py                 # 로컬 (index.html + 로컬 서버)
-  python3 work/venture/seoul_ai_pass/verify.py --live          # https://hjj33776-lgtm.github.io/seoul-ai-pass/
+  python3 work/venture/seoul_ai_pass/verify.py --live          # https://aipass.pickteller.com/
   python3 work/venture/seoul_ai_pass/verify.py --live <URL>
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PORT = 8987
-LIVE = "https://hjj33776-lgtm.github.io/seoul-ai-pass/"
+LIVE = "https://aipass.pickteller.com/"
 SITE_URL = LIVE
 SHOTS = ROOT / "screenshots"
 
@@ -131,8 +131,20 @@ def static_checks(html: str, rep: Report):
     rep.check('name="color-scheme" content="light"' in html, "정적: color-scheme light 메타")
     rep.check("html{color-scheme:light" in html, "정적: CSS color-scheme light 강제")
     rep.check("prefers-color-scheme: dark" in html, "정적: 다크모드 방어 미디어쿼리")
-    rep.check('hjj33776-lgtm.github.io/seoul-ai-pass/' in html, "정적: 단독 GitHub Pages URL 반영")
-    rep.check(not (ROOT / "CNAME").exists(), "정적: CNAME 없음 (도메인 미연결 · 대표님 보고 후)")
+    # 패밀리 바 24칩(23개 도구 + 허브) + 커스텀 도메인
+    nav = html[html.find('<nav class="pf-family"'):]
+    nav = nav[:nav.find("</nav>")]
+    chips = re.findall(r'<a class="pf-tool[^"]*"', nav)
+    rep.check(len(chips) == 24, "정적: 패밀리 바 24칩", str(len(chips)))
+    rep.check(nav.count('class="pf-tool is-here" aria-current="page" href="./"') == 1, "정적: 현재 도구 is-here 1개")
+    rep.check('class="pf-tool is-hub"' in nav and "https://pickteller.com/" in nav, "정적: 허브 칩 is-hub")
+    for sub in ("tax", "forms", "quote", "payout", "seller", "homeshop", "care", "stay", "pension", "chairstack",
+                "benefit", "saju", "vitals", "imo", "exit", "lighthouse", "jeonse", "customs", "rental", "alba",
+                "move", "implant"):
+        rep.check(f"https://{sub}.pickteller.com/" in nav, f"정적: 패밀리 링크 {sub}")
+    rep.check('aipass.pickteller.com' in html, "정적: 도메인 반영")
+    rep.check((ROOT / "CNAME").exists() and (ROOT / "CNAME").read_text(encoding="utf-8").strip() == "aipass.pickteller.com",
+              "정적: CNAME aipass.pickteller.com")
     rep.check('https://pickteller.com/' in html, "정적: 허브 링크")
 
     # 필수 문구·고지
@@ -519,7 +531,7 @@ def browser_checks(base: str, rep: Report, live: bool):
 
         # 접근성·링크·이미지
         hrefs = pg.evaluate("[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))")
-        bad_links = [h for h in hrefs if not (h.startswith("http") or h.startswith("#"))]
+        bad_links = [h for h in hrefs if not (h.startswith("http") or h.startswith("#") or h == "./")]
         rep.check(not bad_links, "링크: 상대·빈 링크 없음", str(bad_links[:3]))
         imgs = pg.evaluate("[...document.images].map(i=>i.complete && i.naturalWidth>0)")
         rep.check(all(imgs), "이미지: 전부 로드")
@@ -567,6 +579,12 @@ def browser_checks(base: str, rep: Report, live: bool):
               .filter(e => e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 4)
               .map(e => (e.className || e.tagName) + ':' + e.textContent.trim().slice(0,18))""")
             rep.check(not ell, f"폭 {w}: 칩·버튼·선택지 말줄임 0", str(ell[:5]))
+            rep.check(q.locator(".pf-family .pf-tool").count() == 24, f"폭 {w}: 패밀리 바 24칩 렌더",
+                      str(q.locator(".pf-family .pf-tool").count()))
+            rep.check(q.locator(".pf-family .pf-tool.is-here").count() == 1, f"폭 {w}: 패밀리 is-here 1개")
+            fell = q.evaluate("""() => [...document.querySelectorAll('.pf-family .pf-txt b, .pf-family .pf-txt i')]
+              .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)""")
+            rep.check(not fell, f"폭 {w}: 패밀리 칩 말줄임 0", str(fell[:4]))
             if w in (320, 390, 1280, 1440):
                 q.screenshot(path=str(SHOTS / f"verify_{w}_top.png"))
             c.close()
