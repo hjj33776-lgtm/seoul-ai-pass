@@ -3,10 +3,12 @@
 서울 청년 AI 성장권 — 대상 여부와 내 접수 시작일 판정기.
 **확인일 2026-12-29 · 청년몽땅정보통 사업 안내·서울시 발표 기준** — 참고용 정보 도구입니다.
 
-- 배포 주소(단독 GitHub Pages): https://hjj33776-lgtm.github.io/seoul-ai-pass/
+- 배포 주소: https://aipass.pickteller.com/ (CNAME `aipass.pickteller.com` → 카페24 별칭 CNAME → GitHub Pages, Enforce HTTPS)
+- 구 주소 https://hjj33776-lgtm.github.io/seoul-ai-pass/ → 301 → https://aipass.pickteller.com/
 - 저장소: `hjj33776-lgtm/seoul-ai-pass`
-- 도메인 연결(CNAME)·허브 편입·패밀리 바 동기화는 대표님 보고 후 별도 진행 (이번 배포에는 포함하지 않음)
-- 도메인 후보: `aipass.pickteller.com`
+- 패밀리 바 24칩(23개 도구 + 허브) — 모든 딸깍공방 도구 저장소와 같은 순서, 이 사이트 칩(23번째)이 `is-here`.
+- 허브 `pickteller.com` 23번째 카드(`AI성장권판정기`, 주거·생활, NEW)로 편입.
+- Google Search Console 속성 `https://aipass.pickteller.com/` · HTML 파일 소유권 확인 · `sitemap.xml` 제출 성공(발견 1) · 색인 생성 요청 접수.
 
 ## 핵심 기준 (확인일 2026-12-29 11:00 KST)
 
@@ -39,16 +41,16 @@
 ```bash
 python3 work/venture/seoul_ai_pass/build.py
 python3 work/venture/seoul_ai_pass/tools/make_icons.py
-python3 work/venture/seoul_ai_pass/verify.py            # LOCAL — PASS 250 / FAIL 0
-python3 work/venture/seoul_ai_pass/verify.py --live     # LIVE
+python3 work/venture/seoul_ai_pass/verify.py            # LOCAL — PASS 296 / FAIL 0
+python3 work/venture/seoul_ai_pass/verify.py --live     # LIVE — PASS 312 / FAIL 0
 python3 work/venture/seoul_ai_pass/shots.py             # 눈 검수 캡처
 ```
 
 `verify.py` 검사 범위:
-- 정적: 자리표시자, SEO/JSON-LD(WebApplication·FAQPage·Breadcrumb), 필수 문구·고지 80+, 공식 출처 링크 7, 구조(라디오 12·2·11, details 14+), 색 대비 11쌍, manifest·robots·sitemap·아이콘, CNAME 없음(도메인 미연결)
+- 정적: 자리표시자, SEO/JSON-LD(WebApplication·FAQPage·Breadcrumb), 필수 문구·고지 80+, 공식 출처 링크 7, 구조(라디오 12·2·11, details 14+), 색 대비 11쌍, manifest·robots·sitemap·아이콘, CNAME aipass.pickteller.com, 패밀리 바 24칩·is-here 1·허브 칩
 - 엔진: `calc` 8(출생연도) × 2(서울) × 11(유형) × 16(시각) = **2,816건** 전수 대조(독립 파이썬 참조 모델), 대표값 8건, 경계(1997·1998·2008·2009, 12-31 23:00/23:59, 1-1 00:00, 1-4 09:00/09:59/10:00, 1-29 16:59/17:00, 2월)
 - 화면: 기본(2002·서울·일반 → D-6·본접수 개시 전·D-31), 직접 입력 1997/2009/빈값, 서울 아님, 사회배려 비대면(우선접수)·전담기관(본접수+우선 배정), 시간 스텁(접수 불가·본접수 중·마감), 초기화, 공유 텍스트, 체크리스트 저장·복원, A4 PDF
-- 폭: 320/360/390/412/768/1280/1440 — 가로 스크롤 0, 넘침 0, 칩·버튼·선택지 말줄임 0, 콘솔 오류 0
+- 폭: 320/360/390/412/768/1280/1440 — 가로 스크롤 0, 넘침 0, 칩·버튼·선택지·패밀리 칩 말줄임 0, 콘솔 오류 0
 - 다크모드 390: `prefers-color-scheme: dark`에서도 라이트 테마 유지
 - 라이브: HTTPS 200, canonical·robots·sitemap·manifest·아이콘/OG
 
